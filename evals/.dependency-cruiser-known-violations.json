@@ -222,19 +222,6 @@
   },
   {
     "type": "dependency",
-    "from": "specs/org-model-analytics.e2e.test.ts",
-    "to": "@offlinegpt/behaviors",
-    "unresolvedTo": "@offlinegpt/behaviors",
-    "dependencyTypes": [
-      "unknown"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "specs-use-testkit-only"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "specs/org-team-lifecycle-critical-path.e2e.test.ts",
     "to": "@offlinegpt/behaviors",
     "unresolvedTo": "@offlinegpt/behaviors",
