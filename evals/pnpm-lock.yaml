@@ -29,9 +29,6 @@ importers:
       '@offlinegpt/review':
         specifier: link:../packages/review
         version: link:../packages/review
-      '@offlinegpt/sdk':
-        specifier: link:../packages/sdk
-        version: link:../packages/sdk
       '@offlinegpt/test-artifacts':
         specifier: workspace:*
         version: link:packages/test-artifacts
