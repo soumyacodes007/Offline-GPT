@@ -9,14 +9,10 @@ repo:
 - **Desktop app** (`apps/`, `packages/`) — local-first agent workspace: chat on
   files, skills, browser automation, scheduled automations, Anthropic-compatible
   plugins.
-- **OfflineGPT MCP gateway** (`ee/apps/den-api`) — one URL
-  (`api.offlinegptlabs.com/mcp/agent`) that brings org-assigned skills, plugins,
-  and connections (Google Workspace, Microsoft 365, MCPs) into Codex, Claude
-  Code, Cursor, or any MCP client via `search_capabilities` /
-  `execute_capability`.
-- **OfflineGPT Den** (`ee/apps/den-*`) — the org control plane: provision
-  inference, manage teams and access, set desktop policies, publish skills and
-  plugins through marketplaces.
+- **OfflineGPT Platform** (`platform/`) — the self-hosted workspace an
+  organization deploys: sign-in (SSO, SCIM), access rules and requests, the
+  company library and knowledge base, an MCP endpoint, the model gateway, one
+  workspace per employee, and the admin console.
 
 The app consumes OfflineGPT server surfaces (self-hosted or hosted) rather than
 inventing parallel behavior. Anything OpenCode can do is available in OfflineGPT,
