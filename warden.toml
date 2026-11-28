@@ -64,7 +64,6 @@ name = "desktop-den-sync-review"
 paths = [
   "apps/app/**",
   "apps/desktop/**",
-  "ee/apps/den-api/**",
   "packages/types/**",
 ]
 
