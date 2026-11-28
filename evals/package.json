@@ -28,7 +28,6 @@
     "@offlinegpt/hosts": "workspace:*",
     "@offlinegpt/labs": "workspace:*",
     "@offlinegpt/matchers": "workspace:*",
-    "@offlinegpt/sdk": "link:../packages/sdk",
     "@offlinegpt/test-artifacts": "workspace:*",
     "@offlinegpt/test-evidence": "workspace:*",
     "@offlinegpt/testkit": "workspace:*",
