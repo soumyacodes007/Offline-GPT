@@ -15,7 +15,6 @@
   "live-tool-visible-after-session-switch.e2e.test.ts": 8,
   "llm-provider-access-parity.e2e.test.ts": 8,
   "org-api-key-authenticates.e2e.test.ts": 11,
-  "org-model-analytics.e2e.test.ts": 3,
   "org-team-lifecycle-critical-path.e2e.test.ts": 9,
   "parent-child-permission-approval.e2e.test.ts": 2,
   "reliable-app-recovery.e2e.test.ts": 1,
