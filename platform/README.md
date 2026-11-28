@@ -72,4 +72,4 @@ rules reach the engine (shell denied) without asking for a cloud sign-in.
 ## Not done yet
 
 - A legal review of how this code was written (see
-  `docs/rewrite/clean-room-plan.md`), then deleting `ee/`.
+  `docs/rewrite/clean-room-plan.md`). `ee/` has been deleted.
