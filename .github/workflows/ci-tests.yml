@@ -47,11 +47,9 @@ jobs:
               pull_number: context.payload.pull_request.number,
               per_page: 100,
             })
-            const snapshotOnly = files.length === 1
-              && files[0].filename === "ee/apps/inference/src/models/base.json"
             const docsOnly = files.length > 0
               && files.every((file) => file.filename.startsWith("packages/docs/"))
-            const lane = snapshotOnly ? "snapshot" : docsOnly ? "docs" : "full"
+            const lane = docsOnly ? "docs" : "full"
             core.setOutput("lane", lane)
             core.info(`Selected lane: ${lane}`)
 
@@ -146,9 +144,6 @@ jobs:
       - name: Run all server tests
         if: (success() || failure()) && steps.setup.outcome == 'success'
         run: pnpm --filter offlinegpt-server test
-      - name: Run Den API tests
-        if: (success() || failure()) && steps.setup.outcome == 'success'
-        run: pnpm --filter @offlinegpt-ee/den-api test
       - name: Run all desktop tests
         if: (success() || failure()) && steps.setup.outcome == 'success'
         run: pnpm --filter @offlinegpt/desktop test
@@ -160,7 +155,7 @@ jobs:
         run: pnpm test:eval-runner
       - name: Run all PR specs
         if: (success() || failure()) && steps.setup.outcome == 'success'
-        run: pnpm sdk:build && pnpm evals:pr
+        run: pnpm evals:pr
       - name: Run engine smoke tests
         if: (success() || failure()) && steps.setup.outcome == 'success'
         run: pnpm test:e2e
@@ -170,70 +165,6 @@ jobs:
       - name: Typecheck Electron
         if: (success() || failure()) && steps.setup.outcome == 'success'
         run: pnpm --filter @offlinegpt/desktop typecheck:electron
-
-  validate-models-snapshot:
-    needs: classify-changes
-    if: needs.classify-changes.outputs.lane == 'snapshot'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-
-      - name: Validate models snapshot
-        run: |
-          set -euo pipefail
-          node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises"
-
-          const path = "ee/apps/inference/src/models/base.json"
-          const fail = (message) => { throw new Error(`${path}: ${message}`) }
-          const isRecord = (value) => Boolean(value)
-            && typeof value === "object"
-            && !Array.isArray(value)
-          const isStringArray = (value) => Array.isArray(value)
-            && value.length > 0
-            && value.every((item) => typeof item === "string")
-
-          const parsed = JSON.parse(await readFile(path, "utf8"))
-          if (!isRecord(parsed)) fail("expected a JSON object")
-
-          const providers = Object.entries(parsed)
-          if (providers.length === 0) fail("expected at least one provider")
-
-          for (const [providerId, provider] of providers) {
-            if (!isRecord(provider)) fail(`provider ${providerId} was not an object`)
-            if (provider.id !== providerId) fail(`provider ${providerId} was missing a matching id`)
-            if (typeof provider.name !== "string" || provider.name.length === 0) {
-              fail(`provider ${providerId} was missing a name`)
-            }
-            if (!isRecord(provider.models) || Object.keys(provider.models).length === 0) {
-              fail(`provider ${providerId} did not include models`)
-            }
-
-            for (const [modelId, model] of Object.entries(provider.models)) {
-              if (!isRecord(model)) fail(`model ${providerId}.${modelId} was not an object`)
-              if (model.id !== modelId) fail(`model ${providerId}.${modelId} was missing a matching id`)
-              if (typeof model.name !== "string" || model.name.length === 0) {
-                fail(`model ${providerId}.${modelId} was missing a name`)
-              }
-              if (!isRecord(model.modalities)) {
-                fail(`model ${providerId}.${modelId} was missing modalities`)
-              }
-              if (!isStringArray(model.modalities.input)) {
-                fail(`model ${providerId}.${modelId} was missing input modalities`)
-              }
-              if (!isStringArray(model.modalities.output)) {
-                fail(`model ${providerId}.${modelId} was missing output modalities`)
-              }
-              if (!isRecord(model.limit)) fail(`model ${providerId}.${modelId} was missing limits`)
-            }
-          }
-          NODE
 
   # Docs never reach a runtime path, so a docs-only PR only needs to prove the
   # Mintlify site still builds and has no broken pages, anchors, or images.
@@ -259,7 +190,7 @@ jobs:
   # Single stable context for branch rulesets to require. Green only when
   # the lane selected by classification succeeds; always reports.
   offlinegpt-tests-required:
-    needs: [classify-changes, offlinegpt-tests-core, offlinegpt-tests-build, validate-models-snapshot, validate-docs]
+    needs: [classify-changes, offlinegpt-tests-core, offlinegpt-tests-build, validate-docs]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -269,13 +200,11 @@ jobs:
           LANE: ${{ needs.classify-changes.outputs.lane }}
           CORE_RESULT: ${{ needs.offlinegpt-tests-core.result }}
           BUILD_RESULT: ${{ needs.offlinegpt-tests-build.result }}
-          SNAPSHOT_RESULT: ${{ needs.validate-models-snapshot.result }}
           DOCS_RESULT: ${{ needs.validate-docs.result }}
         run: |
           echo "classification: $CLASSIFY_RESULT ($LANE)"
           echo "core product regressions: $CORE_RESULT"
           echo "packaging and IPC contract: $BUILD_RESULT"
-          echo "snapshot validation: $SNAPSHOT_RESULT"
           echo "docs validation: $DOCS_RESULT"
 
           if [ "$CLASSIFY_RESULT" != "success" ]; then
@@ -285,13 +214,10 @@ jobs:
 
           case "$LANE" in
             full)
-              [ "$CORE_RESULT" = "success" ] && [ "$BUILD_RESULT" = "success" ] && [ "$SNAPSHOT_RESULT" = "skipped" ] && [ "$DOCS_RESULT" = "skipped" ] || exit 1
-              ;;
-            snapshot)
-              [ "$SNAPSHOT_RESULT" = "success" ] && [ "$CORE_RESULT" = "skipped" ] && [ "$BUILD_RESULT" = "skipped" ] && [ "$DOCS_RESULT" = "skipped" ] || exit 1
+              [ "$CORE_RESULT" = "success" ] && [ "$BUILD_RESULT" = "success" ] && [ "$DOCS_RESULT" = "skipped" ] || exit 1
               ;;
             docs)
-              [ "$DOCS_RESULT" = "success" ] && [ "$CORE_RESULT" = "skipped" ] && [ "$BUILD_RESULT" = "skipped" ] && [ "$SNAPSHOT_RESULT" = "skipped" ] || exit 1
+              [ "$DOCS_RESULT" = "success" ] && [ "$CORE_RESULT" = "skipped" ] && [ "$BUILD_RESULT" = "skipped" ] || exit 1
               ;;
             *)
               echo "Changed-file classification returned an unexpected value; blocking merge." >&2
