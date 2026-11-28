@@ -97,9 +97,3 @@ export { denFetch, signIn } from "@offlinegpt/behaviors";
 export type { DenSession } from "@offlinegpt/behaviors";
 export { readHeadlessRuntimeManifest, resolveHeadlessWorldRuntimePaths, stopHeadlessRuntime } from "@offlinegpt/world";
 export { bootDevHeadless } from "../../worlds/dev-headless.ts";
-export type {
-  RemoteSessionExecuteInput,
-  RemoteSessionRuntime,
-  RemoteSessionRuntimeResult,
-  RemoteSessionToolResult,
-} from "../../ee/apps/den-api/src/mcp/remote-session-capabilities.js";
