@@ -49,4 +49,4 @@ Please report security issues privately using the instructions in [SECURITY.md](
 
 ## License
 
-The desktop application is available under the repository's [MIT terms](./LICENSE). Code under `ee/` is governed by its accompanying enterprise license.
+Everything in this repository is available under the [MIT license](./LICENSE).
